@@ -38,7 +38,11 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
+    # Fonts from this host only. Excalidraw falls back to esm.sh for any font
+    # it cannot load from EXCALIDRAW_ASSET_PATH; this makes that fallback fail
+    # in the browser instead of quietly reaching a third party.
     location / {
+        add_header Content-Security-Policy "font-src 'self' data:" always;
         try_files $uri $uri/ /index.html;
     }
 

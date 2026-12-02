@@ -46,6 +46,9 @@
       dev environment variables exactly as before.
     -->
     <script src="/config.js"></script>
+    <!-- Excalidraw fonts are served from this app (vite.config.ts copies them
+         into /excalidraw-assets/ at build), never from esm.sh. -->
+    <script>window.EXCALIDRAW_ASSET_PATH = '/excalidraw-assets/';</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
