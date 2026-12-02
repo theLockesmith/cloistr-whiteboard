@@ -30,3 +30,21 @@ describe('Excalidraw assets are self-hosted', () => {
     )
   })
 })
+
+describe('Excalidraw font licences travel with the fonts', () => {
+  it('has a licence text for every font family the package ships', async () => {
+    const { readdirSync, existsSync } = await import('node:fs')
+    const fonts = new URL('../../node_modules/@excalidraw/excalidraw/dist/prod/fonts/', import.meta.url)
+    const families = readdirSync(fonts)
+    expect(families.length).toBeGreaterThan(0)
+    for (const family of families) {
+      const licence = new URL(`../../licenses/excalidraw-fonts/${family}.txt`, import.meta.url)
+      expect(existsSync(licence), `no licence for ${family}`).toBe(true)
+      expect(readFileSync(licence, 'utf8')).toMatch(/SIL Open Font License|MIT License/)
+    }
+  })
+
+  it('copies each licence next to its fonts in the build', () => {
+    expect(read('vite.config.ts')).toMatch(/copyFileSync\(licence, join\(target, family, 'LICENSE\.txt'\)\)/)
+  })
+})

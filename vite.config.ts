@@ -1,4 +1,4 @@
-import { cpSync, existsSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -31,6 +31,16 @@ function vendorExcalidrawAssets(): Plugin {
       cpSync(fonts, target, { recursive: true, dereference: true })
       if (!existsSync(join(target, 'Excalifont'))) {
         throw new Error(`[vendor-excalidraw-assets] copy to ${target} is incomplete`)
+      }
+      // The package ships the fonts without their licence texts (OFL requires
+      // them to travel with the fonts). Put each next to its family.
+      const licences = join(root, 'licenses', 'excalidraw-fonts')
+      for (const family of readdirSync(fonts)) {
+        const licence = join(licences, `${family}.txt`)
+        if (!existsSync(licence)) {
+          throw new Error(`[vendor-excalidraw-assets] no licence for font family ${family} at ${licence}`)
+        }
+        copyFileSync(licence, join(target, family, 'LICENSE.txt'))
       }
     },
   }
